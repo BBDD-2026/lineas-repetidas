@@ -52,7 +52,7 @@ def procesar_archivo(file):
 
     conteo = Counter(df["Normalizado_NimPortado"].dropna().astype(str))
 
-    df_sorted = df.sort_values("Venta_Date").reset_index(drop=False)
+    df_sorted = df.sort_values(["Venta_Date", "Venta_Id"]).reset_index(drop=False)
     df_sorted["Reactivacion"] = ""
     tel_visto = set()
 
