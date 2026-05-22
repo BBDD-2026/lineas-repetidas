@@ -44,14 +44,14 @@ def clasificar_tipo(venta_id):
 def procesar_archivo(file):
     df = pd.read_excel(file, engine="openpyxl")
 
-    conteo = Counter(df["Normalizado_Telefono"].astype(str))
+    conteo = Counter(df["Normalizado_NimPortado"].astype(str))
 
     df_sorted = df.sort_values("Venta_Date").reset_index(drop=False)
     df_sorted["Reactivacion"] = ""
     tel_visto = set()
 
     for idx, row in df_sorted.iterrows():
-        tel = str(row["Normalizado_Telefono"])
+        tel = str(row["Normalizado_NimPortado"])
         if conteo[tel] == 1:
             df_sorted.at[idx, "Reactivacion"] = "No"
         else:
@@ -86,7 +86,7 @@ if uploaded_file:
     st.subheader("Resumen General")
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Total registros", f"{len(df):,}")
-    col2.metric("Teléfonos únicos", f"{df['Normalizado_Telefono'].nunique():,}")
+    col2.metric("Teléfonos únicos", f"{df['Normalizado_NimPortado'].nunique():,}")
     col3.metric("Reactivaciones", f"{(df['Reactivacion'] == 'Si').sum():,}")
     col4.metric("Camp. Originales", f"{(df['Reactivacion'] == 'Si - Camp. Original').sum():,}")
 
@@ -180,10 +180,10 @@ if uploaded_file:
     st.subheader("Líneas repetidas entre tipos de venta")
     st.markdown("Teléfonos que aparecen en más de un tipo de venta.")
 
-    tipos_por_tel = df.groupby("Normalizado_Telefono")["Venta_ID_Tipo"].apply(
+    tipos_por_tel = df.groupby("Normalizado_NimPortado")["Venta_ID_Tipo"].apply(
         lambda x: tuple(sorted(set(x)))
     ).reset_index()
-    tipos_por_tel.columns = ["Normalizado_Telefono", "Tipos"]
+    tipos_por_tel.columns = ["Normalizado_NimPortado", "Tipos"]
 
     cross_type = tipos_por_tel[tipos_por_tel["Tipos"].apply(len) > 1].copy()
     cross_type["Combinacion"] = cross_type["Tipos"].apply(lambda x: " + ".join(x))
@@ -219,11 +219,11 @@ if uploaded_file:
 
         with col_tabla:
             col_campana = next((c for c in df.columns if "CAMP" in c.upper()), None)
-            cols_detalle = ["Normalizado_Telefono", "Venta_Date", "Venta_Id", "Venta_ID_Tipo", "Reactivacion"]
+            cols_detalle = ["Normalizado_NimPortado", "Venta_Date", "Venta_Id", "Venta_ID_Tipo", "Reactivacion"]
             if col_campana:
                 cols_detalle.append(col_campana)
-            detalle = df[df["Normalizado_Telefono"].isin(cross_type["Normalizado_Telefono"])].copy()
-            detalle = detalle[cols_detalle].sort_values(["Normalizado_Telefono", "Venta_Date"])
+            detalle = df[df["Normalizado_NimPortado"].isin(cross_type["Normalizado_NimPortado"])].copy()
+            detalle = detalle[cols_detalle].sort_values(["Normalizado_NimPortado", "Venta_Date"])
             st.dataframe(detalle, use_container_width=True, height=350)
     else:
         st.info("No hay teléfonos que aparezcan en más de un tipo de venta.")
