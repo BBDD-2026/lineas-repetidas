@@ -44,6 +44,12 @@ def clasificar_tipo(venta_id):
 def procesar_archivo(file):
     df = pd.read_excel(file, engine="openpyxl")
 
+    columnas_requeridas = ["Normalizado_NimPortado", "Venta_Date", "Venta_Id"]
+    for col in columnas_requeridas:
+        if col not in df.columns:
+            st.error(f"❌ El nombre de la columna **'{col}'** es incorrecto o no existe en el archivo. Verificá el Excel e intentá de nuevo.")
+            st.stop()
+
     conteo = Counter(df["Normalizado_NimPortado"].astype(str))
 
     df_sorted = df.sort_values("Venta_Date").reset_index(drop=False)
