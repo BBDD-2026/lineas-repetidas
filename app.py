@@ -50,13 +50,16 @@ def procesar_archivo(file):
             st.error(f"❌ El nombre de la columna **'{col}'** es incorrecto o no existe en el archivo. Verificá el Excel e intentá de nuevo.")
             st.stop()
 
-    conteo = Counter(df["Normalizado_NimPortado"].astype(str))
+    conteo = Counter(df["Normalizado_NimPortado"].dropna().astype(str))
 
     df_sorted = df.sort_values("Venta_Date").reset_index(drop=False)
     df_sorted["Reactivacion"] = ""
     tel_visto = set()
 
     for idx, row in df_sorted.iterrows():
+        if pd.isna(row["Normalizado_NimPortado"]):
+            df_sorted.at[idx, "Reactivacion"] = "No aplica - dato NULL"
+            continue
         tel = str(row["Normalizado_NimPortado"])
         if conteo[tel] == 1:
             df_sorted.at[idx, "Reactivacion"] = "No"
